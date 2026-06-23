@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>给你的一次小邀请</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #382b35;
+      --muted: #78646f;
+      --pink: #f45d8f;
+      --rose: #dd3f73;
+      --paper: rgba(255, 251, 253, 0.92);
+      --line: rgba(221, 63, 115, 0.25);
+      font-family: Inter, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 110, 152, 0.34), transparent 16rem),
+        radial-gradient(circle at 86% 20%, rgba(123, 201, 229, 0.28), transparent 13rem),
+        radial-gradient(circle at 76% 90%, rgba(255, 114, 159, 0.3), transparent 15rem),
+        linear-gradient(145deg, #fff2f7 0%, #ffd6e4 45%, #f8fbff 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥";
+      position: fixed;
+      inset-inline: 0;
+      color: rgba(221, 63, 115, 0.2);
+      font-size: clamp(2rem, 9vw, 4rem);
+      letter-spacing: 0.35em;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    body::before { top: 7%; transform: rotate(-8deg); }
+    body::after { bottom: 8%; transform: rotate(7deg); }
+
+    .app {
+      width: min(100%, 440px);
+      min-height: 100svh;
+      padding: 22px 18px;
+      display: grid;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stage {
+      width: 100%;
+      min-height: 620px;
+      display: grid;
+      align-content: center;
+      gap: 16px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(166, 47, 88, 0.34);
+      font-weight: 700;
+    }
+
+    .pill {
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel {
+      position: relative;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 22px 54px rgba(191, 65, 111, 0.22);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-top: 5px solid rgba(244, 93, 143, 0.55);
+      pointer-events: none;
+    }
+
+    h1 {
+      margin: 8px 0 10px;
+      font-size: 2rem;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .tiny {
+      color: var(--rose);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .question {
+      margin: 18px 0 8px;
+      font-size: 1.45rem;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    .actions {
+      min-height: 74px;
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      position: relative;
+    }
+
+    button, input { font: inherit; }
+
+    .btn {
+      min-height: 48px;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      color: #fff;
+      background: var(--pink);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 22px rgba(244, 93, 143, 0.28);
+      transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: var(--rose);
+      box-shadow: 0 14px 26px rgba(221, 63, 115, 0.34);
+    }
+
+    .btn.secondary {
+      color: var(--rose);
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .btn.nope {
+      position: relative;
+      color: #fff;
+      background: #b9869b;
+    }
+
+    .btn.nope.running {
+      position: absolute;
+      transition: left 180ms ease, top 180ms ease, transform 160ms ease;
+    }
+
+    .form {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    input {
+      min-height: 48px;
+      width: 100%;
+      border: 1px solid rgba(120, 100, 111, 0.24);
+      border-radius: 8px;
+      padding: 11px 12px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.82);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 4px rgba(244, 93, 143, 0.14);
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0 6px;
+    }
+
+    .choice {
+      min-height: 88px;
+      border: 1px solid rgba(120, 100, 111, 0.18);
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      place-items: center;
+      gap: 5px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+      cursor: pointer;
+      font-weight: 800;
+      text-align: center;
+      transition: border 150ms ease, transform 150ms ease, background 150ms ease;
+    }
+
+    .choice .icon {
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .choice.active {
+      border-color: var(--pink);
+      background: rgba(255, 238, 246, 0.94);
+      transform: translateY(-1px);
+    }
+
+    .summary {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 8px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px dashed rgba(221, 63, 115, 0.35);
+      line-height: 1.75;
+      font-weight: 700;
+    }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -36px;
+      color: rgba(221, 63, 115, 0.38);
+      font-size: 1.6rem;
+      animation: floatUp 8s linear infinite;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 1; }
+      to { transform: translateY(-112vh) rotate(18deg); opacity: 0; }
+    }
+
+    @media (max-width: 370px) {
+      .panel { padding: 20px; }
+      h1 { font-size: 1.75rem; }
+      .question { font-size: 1.25rem; }
+      .choices { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" aria-hidden="true"></div>
+  <main class="app">
+    <section class="stage">
+      <div class="topline">
+        <span class="pill">小小约会企划</span>
+        <span class="pill" id="progress">1 / 4</span>
+      </div>
+      <article class="panel" id="screen"></article>
+    </section>
+  </main>
+
+  <script>
+    const screen = document.querySelector("#screen");
+    const progress = document.querySelector("#progress");
+    const hearts = document.querySelector(".hearts");
+    const state = { name: "", date: "", time: "19:00", activity: "" };
+
+    const activities = [
+      ["🍰", "吃甜品"],
+      ["🎬", "看电影"],
+      ["☕", "喝奶茶散步"],
+      ["🎡", "游乐园"],
+      ["🌃", "夜景 Citywalk"],
+      ["🎮", "电玩城"]
+    ];
+
+    function today() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function fmtDate(value) {
+      if (!value) return "你选的那天";
+      const d = new Date(`${value}T00:00:00`);
+      return `${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+
+    function setProgress(step) {
+      progress.textContent = `${step} / 4`;
+    }
+
+    function renderIntro() {
+      setProgress(1);
+      screen.innerHTML = `
+        <div class="tiny">给一个很可爱的人</div>
+        <h1>今晚我想认真问你一件小事</h1>
+        <p>不是群发，也不是模板。只是我想把一次见面安排得认真一点，轻松一点，也让你打开时笑一下。</p>
+        <div class="question">愿意给我一次约会机会吗？</div>
+        <div class="actions" id="askActions">
+          <button class="btn" id="yesBtn" type="button">愿意</button>
+          <button class="btn nope" id="noBtn" type="button">先不要</button>
+        </div>
+        <p class="tiny" id="hint"></p>
+      `;
+
+      document.querySelector("#yesBtn").addEventListener("click", renderPlan);
+      const noBtn = document.querySelector("#noBtn");
+      let tries = 0;
+      const dodge = () => {
+        const area = document.querySelector("#askActions");
+        const maxLeft = Math.max(0, area.clientWidth - noBtn.offsetWidth);
+        const maxTop = Math.max(0, area.clientHeight - noBtn.offsetHeight);
+        noBtn.classList.add("running");
+        noBtn.style.left = `${Math.random() * maxLeft}px`;
+        noBtn.style.top = `${Math.random() * maxTop}px`;
+        tries += 1;
+        document.querySelector("#hint").textContent =
+          tries > 2 ? "这个按钮今天有点不听话。" : "等等，再考虑一下嘛。";
+      };
+      noBtn.addEventListener("pointerenter", dodge);
+      noBtn.addEventListener("click", dodge);
+    }
+
+    function renderPlan() {
+      setProgress(2);
+      screen.innerHTML = `
+        <h2>那我先把时间留给你</h2>
+        <p>选一个你舒服的时间，我负责提前到、找好路线、把天气也看好。</p>
+        <div class="form">
+          <label>
+            想怎么称呼她
+            <input id="nameInput" maxlength="16" placeholder="比如：小林" value="${state.name}">
+          </label>
+          <label>
+            日期
+            <input id="dateInput" type="date" min="${today()}" value="${state.date || today()}">
+          </label>
+          <label>
+            时间
+            <input id="timeInput" type="time" value="${state.time}">
+          </label>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" type="button" id="backBtn">返回</button>
+          <button class="btn" type="button" id="nextBtn">继续挑氛围</button>
+        </div>
+      `;
+      document.querySelector("#backBtn").addEventListener("click", renderIntro);
+      document.querySelector("#nextBtn").addEventListener("click", () => {
+        state.name = document.querySelector("#nameInput").value.trim();
+        state.date = document.querySelector("#dateInput").value;
+        state.time = document.querySelector("#timeInput").value;
+        renderVibe();
+      });
+    }
+
+    function renderVibe() {
+      setProgress(3);
+      screen.innerHTML = `
+        <h2>你喜欢什么氛围？</h2>
+        <p>不用选最浪漫的，选你最放松的。开心比仪式感重要。</p>
+        <div class="choices">
+          ${activities.map(([icon, label]) => `
+            <button class="choice ${state.activity === label ? "active" : ""}" type="button" data-activity="${label}">
+              <span class="icon">${icon}</span>
+              <span>${label}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="actions">
+          <button class="btn secondary" type="button" id="backBtn">改时间</button>
+          <button class="btn" type="button" id="finishBtn">生成小约定</button>
+        </div>
+      `;
+
+      document.querySelectorAll(".choice").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activity = btn.dataset.activity;
+          document.querySelectorAll(".choice").forEach((item) => item.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+      document.querySelector("#backBtn").addEventListener("click", renderPlan);
+      document.querySelector("#finishBtn").addEventListener("click", () => {
+        if (!state.activity) state.activity = "喝奶茶散步";
+        renderFinal();
+      });
+    }
+
+    function renderFinal() {
+      setProgress(4);
+      const who = state.name ? `${state.name}，` : "";
+      screen.innerHTML = `
+        <div class="tiny">约会申请已认真提交</div>
+        <h1>${who}请查收</h1>
+        <p>我已经把最重要的事写好了：尊重你的节奏，也认真期待见到你。</p>
+        <div class="summary">
+          ${fmtDate(state.date)} ${state.time || "晚上"}，我们去${state.activity}。<br>
+          我负责计划，你负责开心。<br>
+          如果你愿意，回我一个“好”就行。
+        </div>
+        <div class="actions">
+          <button class="btn secondary" type="button" id="againBtn">重新选</button>
+          <button class="btn" type="button" id="copyBtn">复制这段话</button>
+        </div>
+        <p class="tiny" id="copyState"></p>
+      `;
+      document.querySelector("#againBtn").addEventListener("click", renderPlan);
+      document.querySelector("#copyBtn").addEventListener("click", async () => {
+        const text = `${who}${fmtDate(state.date)} ${state.time || "晚上"}，我们去${state.activity}。我负责计划，你负责开心。如果你愿意，回我一个“好”就行。`;
+        try {
+          await navigator.clipboard.writeText(text);
+          document.querySelector("#copyState").textContent = "已复制，可以发给她了。";
+        } catch {
+          document.querySelector("#copyState").textContent = "复制失败也没关系，截图这一页更可爱。";
+        }
+      });
+      burstHearts();
+    }
+
+    function seedHearts() {
+      for (let i = 0; i < 18; i += 1) {
+        const h = document.createElement("span");
+        h.className = "heart";
+        h.textContent = "♥";
+        h.style.left = `${Math.random() * 100}%`;
+        h.style.animationDelay = `${Math.random() * 8}s`;
+        h.style.animationDuration = `${7 + Math.random() * 6}s`;
+        hearts.appendChild(h);
+      }
+    }
+
+    function burstHearts() {
+      for (let i = 0; i < 8; i += 1) {
+        const h = document.createElement("span");
+        h.className = "heart";
+        h.textContent = "♥";
+        h.style.left = `${18 + Math.random() * 64}%`;
+        h.style.animationDuration = `${3.8 + Math.random() * 2}s`;
+        hearts.appendChild(h);
+        window.setTimeout(() => h.remove(), 6200);
+      }
+    }
+
+    seedHearts();
+    renderIntro();
+  </script>
+</body>
+</html>
